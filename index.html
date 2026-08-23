@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>International Sales Dashboard</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome for Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+      background-color: #faf5e6 !important; /* Soft cream page background */
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    .bg-white {
+      background-color: #fffdf9 !important; /* Off-white cream card background */
+    }
+    .bg-gray-50 {
+      background-color: #f5efe0 !important; /* Slightly darker cream for sub-panels & table headers */
+    }
+    .hover\:bg-gray-50:hover {
+      background-color: #f0e9d5 !important; /* Hover effect for table rows */
+    }
+    .border-gray-100 {
+      border-color: #e8e2d0 !important; /* Warm borders */
+    }
+    .border-gray-200 {
+      border-color: #dfd8c2 !important; /* Warm borders */
+    }
+  </style>
+</head>
+<body class="p-4 md:p-8" style="background-color: #faf5e6 !important;">
+  <div class="max-w-7xl mx-auto space-y-6">
+    
+
+
+    <!-- Header Section -->
+    <header class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+      <div>
+        <h1 class="text-2xl md:text-3xl font-bold text-gray-800">International Sales Dashboard</h1>
+        <p class="text-gray-500 mt-1">Real-time tracking of team sales performance and metrics</p>
+      </div>
+      <div class="flex items-center gap-3 bg-gray-50 p-2.5 rounded-lg border border-gray-200 w-full md:w-auto">
+        <label for="date-select" class="text-sm font-semibold text-gray-600 whitespace-nowrap">Select Date:</label>
+        <input type="date" id="date-select" value="2026-05-20" class="bg-white border border-gray-300 rounded px-2 py-1 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 font-medium">
+      </div>
+    </header>
+
+    <!-- KPI Cards Grid -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <!-- Total Sales -->
+      <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex flex-col justify-between">
+        <span class="text-xs font-bold text-gray-400 uppercase tracking-wider">Total Sales</span>
+        <span class="text-3xl font-bold text-blue-600 mt-2" id="kpi-total-sales">32</span>
+      </div>
+      <!-- Revenue -->
+      <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex flex-col justify-between">
+        <span class="text-xs font-bold text-gray-400 uppercase tracking-wider">Revenue</span>
+        <span class="text-3xl font-bold text-blue-600 mt-2" id="kpi-revenue">₹20,884.57</span>
+      </div>
+      <!-- Orders -->
+      <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex flex-col justify-between">
+        <span class="text-xs font-bold text-gray-400 uppercase tracking-wider">Orders</span>
+        <span class="text-3xl font-bold text-blue-600 mt-2" id="kpi-orders">1,964</span>
+      </div>
+      <!-- Top Employee -->
+      <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex flex-col justify-between">
+        <span class="text-xs font-bold text-gray-400 uppercase tracking-wider">Top Employee</span>
+        <span class="text-3xl font-bold text-blue-600 mt-2" id="kpi-top-employee">Faizan</span>
+      </div>
+    </div>
+
+    <!-- Charts Row 1 (Monthly & Daily Trends) -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <!-- Monthly Sales Volume -->
+      <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+        <div class="mb-4">
+          <h3 class="text-lg font-bold text-gray-800">Monthly Sales Volume</h3>
+          <p class="text-xs text-gray-400">from monthly_sales</p>
+        </div>
+        <div class="h-64">
+          <canvas id="chart-monthly-sales"></canvas>
+        </div>
+      </div>
+      <!-- Daily Sales Trend -->
+      <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+        <div class="mb-4">
+          <h3 class="text-lg font-bold text-gray-800">Daily Sales Trend</h3>
+          <p class="text-xs text-gray-400">from daily_sales</p>
+        </div>
+        <div class="h-64">
+          <canvas id="chart-daily-sales"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Charts Row 2 (Employee Revenue Distribution) -->
+    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+      <div class="mb-4">
+        <h3 class="text-lg font-bold text-gray-800">Employee Revenue Distribution</h3>
+      </div>
+      <div class="h-80">
+        <canvas id="chart-employee-revenue"></canvas>
+      </div>
+    </div>
+
+    <!-- Leaderboard Card -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+      <div class="p-6 border-b border-gray-100 bg-gray-50 flex justify-between items-center">
+        <h3 class="text-lg font-bold text-gray-800">Sales Leaderboard</h3>
+        <span class="text-xs font-semibold text-gray-500" id="leaderboard-date">Date: 20-05-2026</span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-blue-600 text-white text-sm font-semibold uppercase">
+              <th class="py-3 px-6 text-center w-16">Rank</th>
+              <th class="py-3 px-6">Employee</th>
+              <th class="py-3 px-6 text-right">Today Sales</th>
+              <th class="py-3 px-6 text-right">Today Revenue</th>
+              <th class="py-3 px-6 text-right">Monthly Sales</th>
+              <th class="py-3 px-6 text-right">Monthly Revenue</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-100" id="leaderboard-tbody">
+            <!-- Dynamic Rows go here -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // --- Master Data ---
+    // Exact screenshot data for 2026-05-20
+    const screenshotData = {
+      totalSales: 32,
+      revenue: "₹20,884.57",
+      orders: 1964,
+      topEmployee: "Faizan",
+      monthlySales: [200, 310, 350, 520, 480], // Jan to May
+      dailySales: [10, 15, 14, 21, 20, 27, 26], // Mon to Sun
+      leaderboard: [
+        { name: "Faizan", todaySales: 8, todayRevenue: 7584.64, monthlySales: 149, monthlyRevenue: 113718.40 },
+        { name: "Talha", todaySales: 0, todayRevenue: 0.00, monthlySales: 64, monthlyRevenue: 53886.17 },
+        { name: "Prabhat", todaySales: 11, todayRevenue: 8289.73, monthlySales: 61, monthlyRevenue: 50186.91 },
+        { name: "Bhageshri", todaySales: 0, todayRevenue: 0.00, monthlySales: 64, monthlyRevenue: 48259.92 },
+        { name: "Sanika", todaySales: 5, todayRevenue: 859.18, monthlySales: 59, monthlyRevenue: 44352.36 },
+        { name: "Nidhi", todaySales: 5, todayRevenue: 2566.42, monthlySales: 43, monthlyRevenue: 36839.66 },
+        { name: "Karishma", todaySales: 3, todayRevenue: 1584.60, monthlySales: 34, monthlyRevenue: 29679.41 },
+        { name: "Rahul", todaySales: 0, todayRevenue: 0.00, monthlySales: 1, monthlyRevenue: 745.09 }
+      ]
+    };
+
+    // Helper to format currency
+    function formatINR(val) {
+      return new Intl.NumberFormat('en-IN', {
+        style: 'currency',
+        currency: 'INR',
+        minimumFractionDigits: 2
+      }).format(val);
+    }
+
+    // Hash function to seed pseudo-random number generator (PRNG)
+    function seedRandom(str) {
+      let hash = 0;
+      for (let i = 0; i < str.length; i++) {
+        hash = str.charCodeAt(i) + ((hash << 5) - hash);
+      }
+      return function() {
+        let x = Math.sin(hash++) * 10000;
+        return x - Math.floor(x);
+      };
+    }
+
+    // Generate data based on selected date
+    function getDataForDate(dateStr) {
+      // If it is 2026-05-20, return the exact screenshot data
+      if (dateStr === "2026-05-20") {
+        return screenshotData;
+      }
+
+      // Otherwise, generate seeded random data so it changes dynamically but stays consistent for the same date
+      const rng = seedRandom(dateStr);
+      
+      const names = ["Faizan", "Talha", "Prabhat", "Bhageshri", "Sanika", "Nidhi", "Karishma", "Rahul"];
+      
+      // Shuffle names slightly
+      const shuffledNames = [...names];
+      
+      // Generate individual stats
+      let generatedLeaderboard = shuffledNames.map((name, index) => {
+        // Base monthly sales on historic performance
+        const baseMonthly = [140, 60, 60, 60, 50, 40, 30, 2][index] || 10;
+        const monthlySales = Math.round(baseMonthly * (0.8 + rng() * 0.4));
+        const avgPricePerSale = [760, 840, 820, 750, 750, 850, 870, 745][index] || 800;
+        const monthlyRevenue = parseFloat((monthlySales * avgPricePerSale).toFixed(2));
+
+        // Today sales
+        const todaySales = rng() > 0.45 ? Math.floor(rng() * 12) : 0;
+        const todayRevenue = parseFloat((todaySales * avgPricePerSale * (0.9 + rng() * 0.2)).toFixed(2));
+
+        return {
+          name,
+          todaySales,
+          todayRevenue,
+          monthlySales,
+          monthlyRevenue
+        };
+      });
+
+      // Sort leaderboard by monthly revenue descending (similar to screenshot)
+      generatedLeaderboard.sort((a, b) => b.monthlyRevenue - a.monthlyRevenue);
+
+      // Calculations for KPIs
+      const totalSales = generatedLeaderboard.reduce((sum, emp) => sum + emp.todaySales, 0);
+      const rawRevenue = generatedLeaderboard.reduce((sum, emp) => sum + emp.todayRevenue, 0);
+      const revenue = formatINR(rawRevenue);
+      
+      // Seed orders around 1964
+      const orders = Math.floor(1800 + rng() * 300);
+      
+      // Find top employee by monthly revenue
+      const topEmployee = generatedLeaderboard[0].name;
+
+      // Generate chart data
+      // Monthly sales volume (Jan - May)
+      const monthlySalesChart = [
+        Math.round(180 + rng() * 50),
+        Math.round(270 + rng() * 60),
+        Math.round(310 + rng() * 70),
+        Math.round(480 + rng() * 80),
+        Math.round(430 + rng() * 80)
+      ];
+
+      // Daily sales trend (Mon - Sun)
+      const dailySalesChart = Array.from({ length: 7 }, () => Math.round(10 + rng() * 20));
+
+      return {
+        totalSales,
+        revenue,
+        orders,
+        topEmployee,
+        monthlySales: monthlySalesChart,
+        dailySales: dailySalesChart,
+        leaderboard: generatedLeaderboard
+      };
+    }
+
+    // --- Chart Instances ---
+    let monthlyChart = null;
+    let dailyChart = null;
+    let revenueChart = null;
+
+    // Render / Update Charts
+    function renderDashboard(data, dateStr) {
+      // Update KPIs
+      document.getElementById('kpi-total-sales').innerText = data.totalSales;
+      document.getElementById('kpi-revenue').innerText = data.revenue;
+      document.getElementById('kpi-orders').innerText = data.orders.toLocaleString();
+      document.getElementById('kpi-top-employee').innerText = data.topEmployee;
+
+      // Format Date for Title
+      const [year, month, day] = dateStr.split('-');
+      const formattedDate = `${day}-${month}-${year}`;
+      document.getElementById('leaderboard-date').innerText = `Date: ${formattedDate}`;
+
+      // Update Leaderboard Table
+      const tbody = document.getElementById('leaderboard-tbody');
+      tbody.innerHTML = '';
+      data.leaderboard.forEach((emp, index) => {
+        const row = document.createElement('tr');
+        row.className = `hover:bg-gray-50 transition-colors ${index % 2 === 0 ? 'bg-white' : 'bg-gray-50/50'}`;
+        
+        row.innerHTML = `
+          <td class="py-3.5 px-6 text-center font-bold text-gray-700">${index + 1}</td>
+          <td class="py-3.5 px-6 font-semibold text-gray-800">${emp.name}</td>
+          <td class="py-3.5 px-6 text-right font-medium text-gray-700">${emp.todaySales}</td>
+          <td class="py-3.5 px-6 text-right font-medium text-gray-700">${formatINR(emp.todayRevenue)}</td>
+          <td class="py-3.5 px-6 text-right font-medium text-gray-700">${emp.monthlySales}</td>
+          <td class="py-3.5 px-6 text-right font-bold text-blue-600">${formatINR(emp.monthlyRevenue)}</td>
+        `;
+        tbody.appendChild(row);
+      });
+
+      // Render or Update Monthly Chart
+      if (monthlyChart) {
+        monthlyChart.data.datasets[0].data = data.monthlySales;
+        monthlyChart.update();
+      } else {
+        const ctx = document.getElementById('chart-monthly-sales').getContext('2d');
+        monthlyChart = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May'],
+            datasets: [{
+              label: 'Monthly Sales Volume',
+              data: data.monthlySales,
+              backgroundColor: '#3b82f6',
+              borderRadius: 4,
+              maxBarThickness: 40
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              y: { beginAtZero: true, grid: { color: '#f3f4f6' } },
+              x: { grid: { display: false } }
+            }
+          }
+        });
+      }
+
+      // Render or Update Daily Chart
+      if (dailyChart) {
+        dailyChart.data.datasets[0].data = data.dailySales;
+        dailyChart.update();
+      } else {
+        const ctx = document.getElementById('chart-daily-sales').getContext('2d');
+        dailyChart = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+            datasets: [{
+              label: 'Daily Sales Trend',
+              data: data.dailySales,
+              borderColor: '#3b82f6',
+              backgroundColor: 'rgba(59, 130, 246, 0.05)',
+              fill: true,
+              tension: 0.3,
+              pointBackgroundColor: '#3b82f6',
+              pointRadius: 4
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              y: { beginAtZero: true, grid: { color: '#f3f4f6' } },
+              x: { grid: { display: false } }
+            }
+          }
+        });
+      }
+
+      // Render or Update Employee Revenue Chart
+      const empLabels = data.leaderboard.map(e => e.name);
+      const empRevenues = data.leaderboard.map(e => e.monthlyRevenue);
+
+      if (revenueChart) {
+        revenueChart.data.labels = empLabels;
+        revenueChart.data.datasets[0].data = empRevenues;
+        revenueChart.update();
+      } else {
+        const ctx = document.getElementById('chart-employee-revenue').getContext('2d');
+        revenueChart = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: empLabels,
+            datasets: [{
+              label: 'Monthly Revenue',
+              data: empRevenues,
+              backgroundColor: '#3b82f6',
+              borderRadius: 4,
+              maxBarThickness: 50
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: function(context) {
+                    return 'Revenue: ' + formatINR(context.raw);
+                  }
+                }
+              }
+            },
+            scales: {
+              y: { 
+                beginAtZero: true, 
+                grid: { color: '#f3f4f6' },
+                ticks: {
+                  callback: function(value) {
+                    return '₹' + (value / 1000) + 'k';
+                  }
+                }
+              },
+              x: { grid: { display: false } }
+            }
+          }
+        });
+      }
+    }
+
+    // --- Event Listeners ---
+    const dateInput = document.getElementById('date-select');
+    
+    dateInput.addEventListener('change', (e) => {
+      const selectedVal = e.target.value;
+      const newData = getDataForDate(selectedVal);
+      renderDashboard(newData, selectedVal);
+    });
+
+    // Initial Render (Loads 2026-05-20 by default, which is the exact screenshot data)
+    const initialData = getDataForDate("2026-05-20");
+    renderDashboard(initialData, "2026-05-20");
+  </script>
+</body>
+</html>
